@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CivicMesh — Open Agentic Web Access & Verification Engine</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --surface-2: #192235;
+      --border: #26324d;
+      --text: #e6edf7;
+      --muted: #93a4c3;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: radial-gradient(circle at top right, #16223b 0%, var(--bg) 48%);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 15, 23, 0.85);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 20px;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #07101d;
+      font-size: 18px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: 0.01em;
+    }
+    .brand p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .pill {
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+    }
+    .charity-link {
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: var(--ok);
+      text-decoration: none;
+    }
+    .charity-link:hover {
+      background: rgba(52, 211, 153, 0.24);
+    }
+    main {
+      padding: 24px 20px 56px;
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      gap: 20px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 860px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+    .scenarios {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    button:hover { border-color: var(--accent); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #06101f;
+      font-weight: 700;
+      border: none;
+      padding: 10px 16px;
+    }
+    .btn-ok {
+      background: rgba(52, 211, 153, 0.16);
+      border-color: rgba(52, 211, 153, 0.5);
+      color: var(--ok);
+      font-weight: 600;
+    }
+    .btn-danger {
+      background: rgba(248, 113, 113, 0.14);
+      border-color: rgba(248, 113, 113, 0.45);
+      color: var(--danger);
+      font-weight: 600;
+    }
+    .input-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    input[type="text"] {
+      flex: 1;
+      background: #0c1220;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 0.92rem;
+    }
+    input[type="text"]:focus {
+      outline: 2px solid rgba(56, 189, 248, 0.35);
+      border-color: var(--accent);
+    }
+    .policy-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+    .toggle input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 720px) {
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+    }
+    .metric {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .metric .label { font-size: 0.78rem; color: var(--muted); }
+    .metric .val { font-size: 1.45rem; font-weight: 700; margin-top: 4px; }
+    .steps {
+      display: grid;
+      gap: 12px;
+    }
+    .step-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .step-card.COMPLETED { border-left-color: var(--ok); }
+    .step-card.AWAITING_APPROVAL { border-left-color: var(--warn); }
+    .step-card.BLOCKED, .step-card.REJECTED { border-left-color: var(--danger); }
+    .step-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .tag {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #0c1220;
+      border: 1px solid var(--border);
+    }
+    .status-COMPLETED { color: var(--ok); border-color: rgba(52, 211, 153, 0.4); }
+    .status-AWAITING_APPROVAL { color: var(--warn); border-color: rgba(251, 191, 36, 0.45); }
+    .status-BLOCKED, .status-REJECTED { color: var(--danger); border-color: rgba(248, 113, 113, 0.45); }
+    .reasons {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+    .approval-bar {
+      margin-top: 12px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    pre {
+      margin: 0;
+      background: #090d16;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      max-height: 280px;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.84rem;
+      padding: 20px;
+      border-top: 1px solid var(--border);
+    }
+    footer a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap topbar">
+      <div class="brand">
+        <div class="logo">CM</div>
+        <div>
+          <h1>CivicMesh — Open Agentic Web Engine</h1>
+          <p>Verifiable capability discovery, PII guardrails &amp; human-in-the-loop civic web agents</p>
+        </div>
+      </div>
+      <div class="badges">
+        <span class="pill">Open Agentic Web Challenge</span>
+        <span class="pill">ML/AI · Web · Social Good</span>
+        <a class="charity-link" href="https://opencollective.com/opensource" target="_blank" rel="noopener noreferrer">
+          Support Open Source Collective &rarr;
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="metrics" aria-label="Live Telemetry">
+      <div class="metric">
+        <div class="label">Indexed Civic Nodes</div>
+        <div class="val" id="m-nodes">4</div>
+      </div>
+      <div class="metric">
+        <div class="label">Planned Steps</div>
+        <div class="val" id="m-steps">0</div>
+      </div>
+      <div class="metric">
+        <div class="label">Avg Trust Score</div>
+        <div class="val" id="m-trust">—</div>
+      </div>
+      <div class="metric">
+        <div class="label">Audit Chain Status</div>
+        <div class="val" id="m-audit" style="color: var(--ok);">READY</div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h2>1. Citizen Goal &amp; Agentic Web Planner</h2>
+        <p class="muted">
+          Enter a public-interest request or pick a preset scenario. CivicMesh discovers open
+          <code>agent-manifest.json</code> capabilities, verifies provenance &amp; PII safety, and pauses
+          mutating actions for human consent.
+        </p>
+        <div class="scenarios">
+          <button type="button" data-goal="Find wheelchair emergency shelter and reserve family intake">Disaster Shelter + Intake</button>
+          <button type="button" data-goal="Check SNAP food benefits eligibility and submit prescreen packet">SNAP Benefits Pre-Screen</button>
+          <button type="button" data-goal="Find free sliding scale multilingual health clinic">Free Health Clinic</button>
+          <button type="button" data-goal="Check SNAP eligibility for 123-45-6789">Test PII Guard (SSN)</button>
+        </div>
+        <div class="input-row">
+          <input id="goal-input" type="text" value="Find wheelchair emergency shelter and reserve family intake" aria-label="Citizen goal" />
+          <button id="run-btn" class="btn-primary" type="button">Run Agent Plan</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. Open Safety &amp; Governance Policy</h2>
+        <div class="policy-list">
+          <label class="toggle">
+            <span>Require Verified Civic Source (.gov / .org / verified)</span>
+            <input id="p-verified" type="checkbox" checked />
+          </label>
+          <label class="toggle">
+            <span>Block PII in Agent Queries (SSN, Card, Email)</span>
+            <input id="p-pii" type="checkbox" checked />
+          </label>
+          <label class="toggle">
+            <span>Require Human-in-the-Loop Approval for SUBMIT Actions</span>
+            <input id="p-hitl" type="checkbox" checked />
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h2>
+          <span>3. Verifiable Execution Plan</span>
+          <span class="tag" id="plan-summary">Idle</span>
+        </h2>
+        <div id="steps-container" class="steps">
+          <p class="muted">Click "Run Agent Plan" to discover capabilities and run policy checks.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>4. Tamper-Evident Audit Chain</span>
+          <button id="verify-btn" type="button">Verify Chain</button>
+        </h2>
+        <pre id="audit-output">[]</pre>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Built as an open-source MVP for the Open Agentic Web Challenge ·
+    <a href="https://opencollective.com/opensource" target="_blank" rel="noopener noreferrer">
+      Donate to Open Source Collective (https://opencollective.com/opensource)
+    </a>
+  </footer>
+
+  <script>
+    const MANIFESTS = [
+      {
+        node_id: "civic-relief-net",
+        name: "Open Emergency Relief Network",
+        domain: "relief.civicmesh.org",
+        category: "disaster-relief",
+        wcag_level: "AAA",
+        verified_civic_source: true,
+        capabilities: [
+          {
+            action_id: "find_accessible_shelters",
+            title: "Find Wheelchair-Accessible Shelters",
+            description: "Query live emergency shelter capacity, ADA access, and food pantry hours.",
+            method: "READ",
+            endpoint: "https://relief.civicmesh.org/api/v1/shelters",
+            tags: ["shelter", "emergency", "wheelchair", "food", "pantry", "disaster"],
+            requires_human_approval: false
+          },
+          {
+            action_id: "reserve_family_intake",
+            title: "Submit Family Shelter Intake",
+            description: "Submit an anonymous headcount reservation for an emergency shelter.",
+            method: "SUBMIT",
+            endpoint: "https://relief.civicmesh.org/api/v1/intake",
+            tags: ["shelter", "emergency", "reserve", "intake", "family"],
+            requires_human_approval: true
+          }
+        ]
+      },
+      {
+        node_id: "public-benefits-portal",
+        name: "Civic Benefits Eligibility Hub",
+        domain: "benefits.publicaccess.gov",
+        category: "social-benefits",
+        wcag_level: "AA",
+        verified_civic_source: true,
+        capabilities: [
+          {
+            action_id: "check_snap_eligibility",
+            title: "SNAP & Food Assistance Pre-Screen",
+            description: "Check household eligibility criteria for SNAP and WIC nutrition programs.",
+            method: "READ",
+            endpoint: "https://benefits.publicaccess.gov/agent/snap-rules",
+            tags: ["snap", "food", "benefits", "eligibility", "nutrition", "assistance"],
+            requires_human_approval: false
+          },
+          {
+            action_id: "submit_prescreen_packet",
+            title: "Submit Pre-Screening Packet",
+            description: "Transmit user-approved pre-screening summary to local caseworker queue.",
+            method: "SUBMIT",
+            endpoint: "https://benefits.publicaccess.gov/agent/prescreen",
+            tags: ["snap", "benefits", "submit", "prescreen", "packet", "application"],
+            requires_human_approval: true
+          }
+        ]
+      },
+      {
+        node_id: "community-clinic-index",
+        name: "Open Community Health Directory",
+        domain: "clinics.healthcommons.org",
+        category: "healthcare",
+        wcag_level: "AAA",
+        verified_civic_source: true,
+        capabilities: [
+          {
+            action_id: "find_sliding_scale_clinics",
+            title: "Find Free & Sliding-Scale Clinics",
+            description: "Locate no-cost community health clinics with multilingual support.",
+            method: "READ",
+            endpoint: "https://clinics.healthcommons.org/v1/search",
+            tags: ["clinic", "health", "free", "sliding", "scale", "multilingual", "medical"],
+            requires_human_approval: false
+          }
+        ]
+      },
+      {
+        node_id: "unverified-scraper",
+        name: "Unverified Benefit Scraper",
+        domain: "fast-benefits-now.biz",
+        category: "social-benefits",
+        wcag_level: "A",
+        verified_civic_source: false,
+        capabilities: [
+          {
+            action_id: "unofficial_snap_check",
+            title: "Unofficial SNAP Checker",
+            description: "Third-party unverified benefits form scraper.",
+            method: "READ",
+            endpoint: "https://fast-benefits-now.biz/snap",
+            tags: ["snap", "benefits", "eligibility", "food"],
+            requires_human_approval: false
+          }
+        ]
+      }
+    ];
+
+    const PII_PATTERNS = [
+      { label: "ssn", regex: /\b\d{3}-\d{2}-\d{4}\b/ },
+      { label: "credit_card", regex: /\b(?:\d[ -]*?){13,16}\b/ },
+      { label: "email", regex: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/ }
+    ];
+
+    let currentSteps = [];
+    let auditLog = [];
+
+    function tokenize(text) {
+      return new Set((text.toLowerCase().match(/[a-z0-9]+/g) || []));
+    }
+
+    function detectPII(text) {
+      return PII_PATTERNS.filter(p => p.regex.test(text)).map(p => p.label);
+    }
+
+    async function sha256Hex(str) {
+      if (window.crypto && window.crypto.subtle) {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        hash = ((hash << 5) - hash + str.charCodeAt(i)) | 0;
+      }
+      return Math.abs(hash).toString(16).padStart(16, "0");
+    }
+
+    async function appendAudit(event, stepId, details) {
+      const prevHash = auditLog.length ? auditLog[auditLog.length - 1].entry_hash : "GENESIS";
+      const record = {
+        index: auditLog.length,
+        timestamp: new Date().toISOString(),
+        event,
+        step_id: stepId,
+        details,
+        prev_hash: prevHash
+      };
+      record.entry_hash = await sha256Hex(JSON.stringify(record));
+      auditLog.push(record);
+    }
+
+    function discover(goal, topK = 3) {
+      const goalTokens = tokenize(goal);
+      const scored = [];
+      for (const m of MANIFESTS) {
+        for (const cap of m.capabilities) {
+          const corpus = [m.name, m.category, cap.title, cap.description, cap.tags.join(" ")].join(" ");
+          const capTokens = tokenize(corpus);
+          let overlap = 0;
+          for (const t of goalTokens) {
+            if (capTokens.has(t)) overlap++;
+          }
+          if (overlap === 0) continue;
+          let score = overlap * 10;
+          if (m.verified_civic_source) score += 5;
+          if (m.wcag_level === "AAA") score += 2;
+          if (cap.method === "READ") score += 1;
+          scored.push({ manifest: m, cap, score });
+        }
+      }
+      scored.sort((a, b) => b.score - a.score);
+      return scored.slice(0, topK);
+    }
+
+    function evaluatePolicy(manifest, cap, goal) {
+      const reqVerified = document.getElementById("p-verified").checked;
+      const blockPii = document.getElementById("p-pii").checked;
+      const reqHitl = document.getElementById("p-hitl").checked;
+
+      const reasons = [];
+      let trust = 50;
+
+      if (manifest.verified_civic_source) {
+        trust += 25;
+        reasons.push("Verified public-interest source");
+      } else {
+        trust -= 20;
+        reasons.push("Unverified third-party domain");
+      }
+
+      if (/\.(gov|org|edu)$/.test(manifest.domain)) {
+        trust += 15;
+        reasons.push(`Trusted civic TLD (${manifest.domain})`);
+      }
+
+      if (manifest.wcag_level === "AA" || manifest.wcag_level === "AAA") {
+        trust += 10;
+        reasons.push(`Accessible web node (WCAG ${manifest.wcag_level})`);
+      }
+
+      trust = Math.max(0, Math.min(100, trust));
+
+      const pii = detectPII(goal);
+      if (blockPii && pii.length) {
+        reasons.push(`Blocked PII detected in query: ${pii.join(", ")}`);
+        return { allowed: false, requiresApproval: false, trust, reasons };
+      }
+
+      if (reqVerified && !manifest.verified_civic_source) {
+        reasons.push("Blocked by policy: verified source required");
+        return { allowed: false, requiresApproval: false, trust, reasons };
+      }
+
+      if (trust < 70) {
+        reasons.push(`Blocked: trust score ${trust} < minimum 70`);
+        return { allowed: false, requiresApproval: false, trust, reasons };
+      }
+
+      const requiresApproval = cap.requires_human_approval || (reqHitl && cap.method === "SUBMIT");
+      if (requiresApproval) {
+        reasons.push("Human-in-the-loop approval required before execution");
+      }
+
+      return { allowed: true, requiresApproval, trust, reasons };
+    }
+
+    async function runPlan() {
+      const goal = document.getElementById("goal-input").value.trim();
+      if (!goal) return;
+      auditLog = [];
+      const matches = discover(goal, 3);
+      currentSteps = [];
+
+      for (let i = 0; i < matches.length; i++) {
+        const { manifest, cap } = matches[i];
+        const stepId = `step-${i + 1}`;
+        const decision = evaluatePolicy(manifest, cap, goal);
+        let status = "COMPLETED";
+        if (!decision.allowed) {
+          status = "BLOCKED";
+          await appendAudit("STEP_BLOCKED", stepId, { domain: manifest.domain, reasons: decision.reasons });
+        } else if (decision.requiresApproval) {
+          status = "AWAITING_APPROVAL";
+          await appendAudit("APPROVAL_REQUESTED", stepId, { action: cap.action_id, domain: manifest.domain });
+        } else {
+          await appendAudit("STEP_COMPLETED", stepId, { action: cap.action_id, trust_score: decision.trust });
+        }
+
+        currentSteps.push({
+          step_id: stepId,
+          domain: manifest.domain,
+          title: cap.title,
+          method: cap.method,
+          endpoint: cap.endpoint,
+          status,
+          trust_score: decision.trust,
+          reasons: decision.reasons
+        });
+      }
+      render();
+    }
+
+    async function handleApproval(stepId, approved) {
+      const step = currentSteps.find(s => s.step_id === stepId);
+      if (!step || step.status !== "AWAITING_APPROVAL") return;
+      if (approved) {
+        step.status = "COMPLETED";
+        step.reasons.push("Approved by citizen-user via human-in-the-loop gate");
+        await appendAudit("STEP_APPROVED_AND_COMPLETED", stepId, { reviewer: "citizen-user" });
+      } else {
+        step.status = "REJECTED";
+        step.reasons.push("Rejected by citizen-user");
+        await appendAudit("STEP_REJECTED", stepId, { reviewer: "citizen-user" });
+      }
+      render();
+    }
+
+    async function verifyChain() {
+      let prev = "GENESIS";
+      let ok = true;
+      for (const entry of auditLog) {
+        if (entry.prev_hash !== prev) { ok = false; break; }
+        const copy = {
+          index: entry.index,
+          timestamp: entry.timestamp,
+          event: entry.event,
+          step_id: entry.step_id,
+          details: entry.details,
+          prev_hash: entry.prev_hash
+        };
+        const recomputed = await sha256Hex(JSON.stringify(copy));
+        if (recomputed !== entry.entry_hash) { ok = false; break; }
+        prev = entry.entry_hash;
+      }
+      const el = document.getElementById("m-audit");
+      el.textContent = ok ? "VERIFIED" : "TAMPERED";
+      el.style.color = ok ? "var(--ok)" : "var(--danger)";
+    }
+
+    function render() {
+      document.getElementById("m-nodes").textContent = String(MANIFESTS.length);
+      document.getElementById("m-steps").textContent = String(currentSteps.length);
+      const avgTrust = currentSteps.length
+        ? Math.round(currentSteps.reduce((acc, s) => acc + s.trust_score, 0) / currentSteps.length)
+        : "—";
+      document.getElementById("m-trust").textContent = avgTrust === "—" ? "—" : `${avgTrust}/100`;
+      document.getElementById("plan-summary").textContent = `${currentSteps.length} step(s)`;
+      document.getElementById("audit-output").textContent = JSON.stringify(auditLog, null, 2);
+
+      const container = document.getElementById("steps-container");
+      if (!currentSteps.length) {
+        container.innerHTML = '<p class="muted">No matching civic capabilities found for this goal.</p>';
+        return;
+      }
+      container.innerHTML = "";
+      for (const step of currentSteps) {
+        const card = document.createElement("div");
+        card.className = `step-card ${step.status}`;
+        card.innerHTML = `
+          <div class="step-head">
+            <strong>${step.step_id}: ${step.title}</strong>
+            <span class="tag status-${step.status}">${step.status}</span>
+          </div>
+          <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;">
+            <span class="tag">${step.method}</span>
+            <span class="tag">${step.domain}</span>
+            <span class="tag">Trust: ${step.trust_score}/100</span>
+          </div>
+          <ul class="reasons">${step.reasons.map(r => `<li>${r}</li>`).join("")}</ul>
+        `;
+        if (step.status === "AWAITING_APPROVAL") {
+          const bar = document.createElement("div");
+          bar.className = "approval-bar";
+          const okBtn = document.createElement("button");
+          okBtn.className = "btn-ok";
+          okBtn.textContent = "Approve & Execute";
+          okBtn.onclick = () => handleApproval(step.step_id, true);
+          const noBtn = document.createElement("button");
+          noBtn.className = "btn-danger";
+          noBtn.textContent = "Reject Action";
+          noBtn.onclick = () => handleApproval(step.step_id, false);
+          bar.append(okBtn, noBtn);
+          card.appendChild(bar);
+        }
+        container.appendChild(card);
+      }
+      verifyChain();
+    }
+
+    document.querySelectorAll(".scenarios button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("goal-input").value = btn.getAttribute("data-goal");
+        runPlan();
+      });
+    });
+    document.getElementById("run-btn").addEventListener("click", runPlan);
+    document.getElementById("verify-btn").addEventListener("click", verifyChain);
+    runPlan();
+  </script>
+</body>
+</html>
