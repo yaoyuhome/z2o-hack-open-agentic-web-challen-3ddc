@@ -1,0 +1,80 @@
+{
+  "brand": "CivicMesh — Open Agentic Web Trust & Discovery Engine",
+  "networks": [
+    {
+      "name": "civicmesh_trust_network",
+      "front_man": "civicmesh_assistant",
+      "hocon": "./civicmesh.network.json",
+      "description": "Discover verified civic web capabilities (emergency shelters, SNAP/WIC benefits, community clinics), run deterministic PII/provenance policy scoring, enforce human-in-the-loop approval for mutating SUBMIT actions, and verify SHA-256 tamper-evident audit trails.",
+      "tags": [
+        "agentified-website",
+        "trust-and-discovery",
+        "social-good",
+        "open-agentic-web"
+      ],
+      "sample_queries": [
+        "Find wheelchair-accessible emergency shelters and check food pantry hours.",
+        "Evaluate policy trust score for reserving a family shelter intake without leaking PII.",
+        "Check SNAP & WIC nutrition eligibility rules from verified public portals.",
+        "Verify the integrity of the current SHA-256 execution audit chain."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.openai.com/v1",
+    "mock": false,
+    "byok_router": "https://api.openai.com/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Operates strictly on verified civic manifests and local site actions; never contacts unapproved external origins without explicit visitor consent."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "civicmesh_trust_network",
+    "front_man": "civicmesh_assistant",
+    "available": false,
+    "reason": "Static GitHub Pages deployment; visitor browser executes grounded site actions locally with BYOK."
+  },
+  "theme": {
+    "primary": "#38bdf8"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "civicmesh_trust_network",
+        "front_man": "civicmesh_assistant",
+        "aliases": [
+          "civicmesh_trust_network",
+          "civicmesh_assistant"
+        ],
+        "url": "civicmesh_trust_network"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "agentTools": [
+      "get_civic_nodes",
+      "discover_civic_capabilities",
+      "evaluate_action_policy",
+      "verify_audit_chain"
+    ]
+  }
+}

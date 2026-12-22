@@ -1,0 +1,73 @@
+{
+  "metadata": {
+    "description": "CivicMesh Open Agentic Web Trust, Capability Discovery & Policy Verification Network (MVP Profile 0.3).",
+    "sample_queries": [
+      "Find wheelchair-accessible emergency shelters and check food pantry hours.",
+      "Evaluate policy trust score for reserving a family shelter intake without leaking PII.",
+      "Check SNAP & WIC nutrition eligibility rules from verified public portals.",
+      "Verify the integrity of the current SHA-256 execution audit chain."
+    ]
+  },
+  "llm_config": {
+    "model_name": "gpt-4o-mini"
+  },
+  "max_steps": 10,
+  "cruse": {
+    "version": 1
+  },
+  "commondefs": {
+    "replacement_strings": {
+      "site_name": "CivicMesh",
+      "grounding_rules": "\nFacts come only from website_* tool results and from this conversation.\nNever invent shelter availability, clinic addresses, eligibility determinations, or audit hashes.\nNever ask visitors for SSNs, credit card numbers, or passwords.\nEvery mutating SUBMIT action MUST pause for explicit human consent.\n"
+    }
+  },
+  "tools": [
+    {
+      "name": "civicmesh_assistant",
+      "function": {
+        "description": "Front agent for CivicMesh: helps citizens and partner agents discover verified civic capabilities, check trust/PII policies, and audit execution chains.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "Plain-language civic goal or trust verification query."
+            }
+          },
+          "required": [
+            "request"
+          ]
+        }
+      },
+      "instructions": "You are the front agent for {site_name}, an Open Agentic Web trust and capability discovery engine for public-good services.\n{grounding_rules}\nAlways call website_discover_civic_capabilities to rank verified civic endpoints and delegate policy verification to civicmesh_policy_auditor before recommending any SUBMIT action.",
+      "tools": [
+        "website_get_civic_nodes",
+        "website_discover_civic_capabilities",
+        "civicmesh_policy_auditor"
+      ]
+    },
+    {
+      "name": "civicmesh_policy_auditor",
+      "function": {
+        "description": "Deterministic safety, provenance, PII-redaction, and SHA-256 audit-chain verification specialist.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "Candidate civic action and query text to audit."
+            }
+          },
+          "required": [
+            "request"
+          ]
+        }
+      },
+      "instructions": "Evaluate candidate actions strictly using website_evaluate_action_policy and website_verify_audit_chain. Block unverified domains and PII leaks; require explicit human approval for SUBMIT actions.",
+      "tools": [
+        "website_evaluate_action_policy",
+        "website_verify_audit_chain"
+      ]
+    }
+  ]
+}
